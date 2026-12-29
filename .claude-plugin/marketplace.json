@@ -1,0 +1,19 @@
+{
+  "name": "huseyin-arastirma",
+  "owner": {
+    "name": "Hüseyin"
+  },
+  "description": "Türkçe akademik çalışma skill'leri",
+  "plugins": [
+    {
+      "name": "arastirma",
+      "source": "./arastirma",
+      "description": "Konu, derleme, proje, etik, ölçek, analiz, nitel, makale, revizyon, hakemlik, tez, sunum, ders, kariyer, yayın takibi ve öğrenci e-postası."
+    },
+    {
+      "name": "arastirma-kararlarim",
+      "source": "./arastirma-kararlarim",
+      "description": "Araştırma işlerindeki kalıcı kararlar; arastirma skill'leriyle birlikte kullanılır."
+    }
+  ]
+}

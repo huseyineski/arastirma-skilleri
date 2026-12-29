@@ -1,0 +1,8 @@
+{
+  "name": "arastirma-kararlarim",
+  "description": "Hüseyin'in araştırma işlerindeki kalıcı kararları. arastirma skill'lerinden biri (özellikle konu) çalışırken onunla birlikte, kullanıcıya izin sorusu sormadan önce aç.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Hüseyin"
+  }
+}
