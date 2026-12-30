@@ -17,7 +17,7 @@ Derginin kendi "Yazım Kuralları" sayfası her zaman önceliklidir; önce onu a
 | Tez | `Çelik, E. (2022). *Başlık* (Yayın No. 123456) [Doktora tezi, Üniversite]. YÖK Ulusal Tez Merkezi.` |
 | Erişime kapalı tez | `Demir, B. (2019). *Başlık* [Yayımlanmamış yüksek lisans tezi]. Üniversite.` |
 
-Tez no, yıl, yazar, üniversite ve tür YÖK kaydından aynen alınır; YÖK'ün hazır atıf metni APA 7 ile birebir aynı değildir. İ/ı, Ş, Ğ, Ç, Ö, Ü korunur.
+Tez no, yıl, yazar, üniversite ve tür YÖK kaydından aynen alınır; YÖK'ün hazır atıf metni APA 7 ile birebir aynı değildir. İ/ı, Ş, Ğ, Ç, Ö, Ü korunur. `scripts/tr_ara.py tezkunye <ayrıntı adresi>` bu kalıbı kayıttan kurar. Tez no'su olmayan (hazırlanan) tez kaynak gösterilmez.
 
 ## TR Dizin'in istedikleri (dergiye değil dizine ait kurallar)
 

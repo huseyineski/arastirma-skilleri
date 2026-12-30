@@ -12,7 +12,7 @@
 ## 2. Alan yazın
 - Kuramsal çerçeve: neden bu kuram, sorularla bağı.
 - Tema tema yazılır, yazar yazar değil. Her tema bir sonuçla ve bu çalışmaya bağla biter.
-- Çelişen bulgular ve yöntem zayıflıkları tartışılır. Hem temel eserler hem son beş yıl. YÖK Tez'deki yakın tezler (`python "<makale>/scripts/tr_ara.py" tez "..."`).
+- Çelişen bulgular ve yöntem zayıflıkları tartışılır. Hem temel eserler hem son beş yıl. YÖK Tez'deki yakın tezler (`python "<makale>/scripts/tr_ara.py" tez "..."`; en yakın ikisinin yöntemini `tezoku` ile metninden oku).
 - Sonunda boşluk ve sorulara geçiş.
 - Sık hata: özet yığını; okunmamış kaynağa atıf; ikincil atıf bolluğu.
 

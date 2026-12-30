@@ -3,9 +3,11 @@ python takip.py tara   --klasor takip              yeni adaylar: adaylar.json, a
 python takip.py sec    --klasor takip              puanlar.json'u denetler, en iyileri seçer: secilen.md
 python takip.py kaydet --klasor takip --bulten takip/bulten/2026-01-05.md
                                                    bülten yazıldıktan sonra görülenlere ekler
-takip.json: {"konular": [{"ad": "...", "neden": "...", "sorgular": ["..."]}], "gun": 60, "adet": 5, "esik": 60, "haric": ["..."]}
+takip.json: {"konular": [{"ad": "...", "neden": "...", "sorgular": ["..."], "tez_sorgular": ["tükenmişli+öğretmen"]}], "gun": 60, "adet": 5, "esik": 60, "haric": ["..."]}
 puanlar.json: [{"no": "A01", "konu": 0-40, "yontem": 0-25, "katki": 0-20, "yarar": 0-15, "gerekce": "..."}]
-Makale skill'inin dergi_bul.py betiğini kullanır; ikisi yan yana kurulu olmalıdır."""
+tez_sorgular isteğe bağlıdır: YÖK Tez'de son taramadan beri görünen onaylı tezler (kök yazılır, a+b birlikte arar).
+Sorgu üçüncü taraf bir aktarıcıdan geçer (yoktezmcp.fastmcp.app). İlk taramada en yeni 15 tez aday olur, eskiler görülmüş sayılır.
+Makale skill'inin dergi_bul.py ve tr_ara.py betiklerini kullanır; ikisi yan yana kurulu olmalıdır."""
 import argparse, datetime, json, re, sys
 from pathlib import Path
 
@@ -14,6 +16,7 @@ sys.path.insert(0, str(MAKALE))
 sys.dont_write_bytecode = True
 try:
     from dergi_bul import getir
+    import tr_ara
 except ImportError:
     sys.exit(f"HATA: makale skill'i bulunamadı: {MAKALE}")
 
@@ -54,6 +57,61 @@ def anahtarlar(x):
     return {k for k in (x.get("id"), x.get("doi"), sade(x.get("baslik"))) if k}
 
 
+TEZ_YENI, TEZ_ILK = 40, 15  # sorgu başına yeni tez sınırı; ilk taramada aday olacak tez
+
+
+def tezler(a, ayar, bilinen, uyari):
+    """YÖK'ün "son 15 gün" listesi anahtar sözcük almıyor ve boş dönebiliyor; bu yüzden konu aranır, görülmemiş tezler alınır."""
+    isler = [(k, s) for k in ayar["konular"] for s in k.get("tez_sorgular") or []]
+    durum, aday, taban, tarandi, t = oku(a.klasor / "tez_durum.json", {}), {}, [], [], None
+    for k, s in isler:
+        try:
+            t = t or tr_ara.Tez()
+            sozcuk = [x.strip() for x in s.split("+") if x.strip()][:3]
+            p = {"keyword": sozcuk[0], "search_field": "7", "thesis_type": "0", "permission_status": "0", "thesis_status": "3",
+                 "year_start": str(BUGUN.year - 2), "year_end": str(BUGUN.year)}
+            p.update({f"keyword_{i}": x for i, x in enumerate(sozcuk[1:], 2)})
+            hepsi, sayfa = [], 1
+            while sayfa <= 10:
+                d = t.cagir("search_yok_tez_detailed", page=sayfa, results_per_page=50, **p)
+                hepsi += d.get("theses") or []
+                if not d.get("theses") or sayfa >= (d.get("total_pages") or 1):
+                    break
+                sayfa += 1
+            n = d.get("total_results_found") or 0
+            if n > len(hepsi) and sayfa > 1:
+                uyari.append(f"tez `{s}`: {n} tez var, {len(hepsi)} tanesine bakıldı. Sorguyu daraltın.")
+            hepsi = [x for x in hepsi if str(x.get("thesis_no") or "0").isdigit() and int(x["thesis_no"])]
+            yeni = sorted((x for x in hepsi if "tez:" + x["thesis_no"] not in bilinen), key=lambda x: -int(x["thesis_no"]))
+            print(f"{k['ad']} | tez {s}: son üç yılda {n} tez, {len(yeni)} tanesi yeni")
+            if s not in durum:
+                taban += [{"id": "tez:" + x["thesis_no"], "doi": "", "baslik": x["title"]} for x in yeni[TEZ_ILK:]]
+                yeni = yeni[:TEZ_ILK]
+            elif len(yeni) > TEZ_YENI:
+                uyari.append(f"tez `{s}`: {len(yeni)} yeni tez var, en yeni {TEZ_YENI} tanesi alındı; kalanlar sonraki taramada gelir.")
+                yeni = yeni[:TEZ_YENI]
+            for x in yeni:
+                no = "tez:" + x["thesis_no"]
+                if any(h.casefold() in x["title"].casefold() for h in ayar.get("haric", [])):
+                    continue
+                if no in aday:
+                    if k["ad"] not in aday[no]["konular"]:
+                        aday[no]["konular"].append(k["ad"])
+                    continue
+                try:
+                    y = t.cagir("get_yok_tez_thesis_details", detail_page_url=x["detail_page_url"])
+                    oz = tr_ara.duz(y.get("abstract_tr") or y.get("abstract_en"))
+                except OSError:
+                    oz = ""
+                aday[no] = {"id": no, "doi": "", "baslik": x["title"], "tarih": x["year"], "tur": f"tez ({x['thesis_type']})", "dil": x.get("language"), "konular": [k["ad"]],
+                            "yazar": tr_ara.adyaz(x["author"]), "dergi": tr_ara.adyaz(x["university_info"]), "acik": x["detail_page_url"], "ozet": oz}
+            tarandi.append(s)
+        except (OSError, StopIteration, ValueError, KeyError) as e:
+            uyari.append(f"tez `{s}`: ARANAMADI ({str(e)[:150]}). Yeni tez yok demek değildir.")
+    secilen = set(aday)
+    return list(aday.values()), [x for x in taban if x["id"] not in secilen], tarandi
+
+
 def tara(a, ayar):
     gorulen = oku(a.klasor / "gorulen.json", [])
     bilinen = set().union(*(anahtarlar(g) for g in gorulen)) if gorulen else set()
@@ -61,7 +119,7 @@ def tara(a, ayar):
     haric = [h.casefold() for h in ayar.get("haric", [])]
     aday, uyari, atlanan = {}, [], 0
     for k in ayar["konular"]:
-        for s in k["sorgular"]:
+        for s in k.get("sorgular") or []:
             d = getir("works", per_page=EN_COK, sort="relevance_score:desc", select=ALAN, filter=",".join([
                 "title_and_abstract.search:" + re.sub(r"[,:|]", " ", s).strip(),
                 f"from_publication_date:{bas}", f"to_publication_date:{BUGUN}", "is_retracted:false",
@@ -90,13 +148,14 @@ def tara(a, ayar):
                          dergi=((w.get("primary_location") or {}).get("source") or {}).get("display_name") or "kaynak yok",
                          acik=(w.get("open_access") or {}).get("oa_url") or "", ozet=ozet(w))
                 aday[x["id"]] = x
-    liste = list(aday.values())
+    tez, taban, tarandi = tezler(a, ayar, bilinen, uyari)
+    liste = list(aday.values()) + tez
     for i, x in enumerate(liste, 1):
         x["no"] = f"A{i:02d}"
-    yaz(a.klasor / "adaylar.json", {"tarih": str(BUGUN), "adaylar": liste})
+    yaz(a.klasor / "adaylar.json", {"tarih": str(BUGUN), "adaylar": liste, "tez_taban": taban, "tez_tarandi": tarandi})
     c = [f"# Yeni adaylar ({bas} - {BUGUN})", "", f"{len(liste)} aday; daha önce görülen {atlanan} kayıt atlandı."] + [f"UYARI: {u}" for u in uyari]
     for x in liste:
-        c += ["", f"## {x['no']}: {x['baslik']}", f"{x['yazar'] or '?'} | {x['dergi']} | {x['tarih']} | {x['tur']}{' (hakemlikten geçmemiş)' if x['tur'] == 'preprint' else ''} | dil: {x['dil']} | konu: {', '.join(x['konular'])} | DOI: {x['doi'] or 'YOK'}",
+        c += ["", f"## {x['no']}: {x['baslik']}", f"{x['yazar'] or '?'} | {x['dergi']} | {x['tarih']} | {x['tur']}{' (hakemlikten geçmemiş)' if x['tur'] == 'preprint' else ''} | dil: {x['dil']} | konu: {', '.join(x['konular'])} | DOI: {x['doi'] or 'YOK'}" + (f" | YÖK Tez no: {x['id'][4:]} | {x['acik']}" if x["id"].startswith("tez:") else ""),
               "Özet: " + (x["ozet"][:1500] or "YOK (yalnızca künyeye göre puanla)")]
     (a.klasor / "adaylar.md").write_text("\n".join(c) + "\n", encoding="utf-8")
     # Eski puanların yeni adaylara uygulanmasını önle
@@ -139,7 +198,8 @@ def sec(a, ayar):
 def kaydet(a, ayar):
     if not a.bulten:
         raise ValueError("--bulten gerekli")
-    aday = {x["no"]: x for x in oku(a.klasor / "adaylar.json")["adaylar"]}
+    ham = oku(a.klasor / "adaylar.json")
+    aday = {x["no"]: x for x in ham["adaylar"]}
     s = oku(a.klasor / "secim.json")
     metin = a.bulten.read_text(encoding="utf-8-sig")
     eksik = [n for n in s["secilen"] if not ((aday[n]["doi"] and aday[n]["doi"] in metin.lower()) or sade(aday[n]["baslik"]) in sade(metin))]
@@ -152,7 +212,10 @@ def kaydet(a, ayar):
             x = aday[n]
             if not anahtarlar(x) & var:
                 g.append({"id": x["id"], "doi": x["doi"], "baslik": x["baslik"], "durum": durum, "puan": s["toplam"][n], "tarih": str(BUGUN)})
+    g += [{**x, "durum": "eski tez", "tarih": str(BUGUN)} for x in ham.get("tez_taban", []) if x["id"] not in var]
     yaz(a.klasor / "gorulen.json", g)
+    if ham.get("tez_tarandi"):
+        yaz(a.klasor / "tez_durum.json", {**oku(a.klasor / "tez_durum.json", {}), **{q: str(BUGUN) for q in ham["tez_tarandi"]}})
     print(f"Kaydedildi: {len(s['secilen'])} gösterildi, {len(s['elenen'])} elendi. Eşiği geçip sığmayanlar sonraki taramada yeniden gelir.")
 
 
@@ -164,8 +227,8 @@ def main():
     a = p.parse_args()
     try:
         ayar = oku(a.klasor / "takip.json")
-        if not ayar.get("konular") or not all(k.get("ad") and k.get("sorgular") for k in ayar["konular"]):
-            raise ValueError("takip.json: en az bir konu, her konuda 'ad' ve 'sorgular' olmalı")
+        if not ayar.get("konular") or not all(k.get("ad") and (k.get("sorgular") or k.get("tez_sorgular")) for k in ayar["konular"]):
+            raise ValueError("takip.json: en az bir konu, her konuda 'ad' ile 'sorgular' veya 'tez_sorgular' olmalı")
         {"tara": tara, "sec": sec, "kaydet": kaydet}[a.is_](a, ayar)
     except (RuntimeError, OSError, ValueError, KeyError) as e:
         print("HATA:", e)

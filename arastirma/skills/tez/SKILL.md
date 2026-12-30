@@ -32,6 +32,8 @@ Kullanıcı çoğunlukla danışmandır. Kullanıcıyla Türkçe konuş. `<skill
 
 Çıktı `geri_bildirim_<bolum>.md`: iki üç güçlü yan; en önemli **3-5** sorun (yeri, neden sorun, ne yapılabilir); küçük düzeltmeler ayrı listede. Öğrenciye gidecekse yapıcı bir dille yaz. Kaynakları `<makale>/scripts/kaynak_dogrula.py` ile denetle; Türkçe atıf biçimi için `<makale>/scripts/turkce_yazim.py`.
 
+**Örnek tez okuma.** Benzer bir tezin yöntemine veya bölüm yapısına bakmak için `python "<makale>/scripts/tr_ara.py" tez "<kök>" --cikti ornek.md`, sonra `... tezoku <ayrıntı adresi>` (ilk 20 sayfa, içindekiler) ve gereken bölüm için `--sayfa 62-80` veya `--bul "örneklem"`. Desen, örneklem, ölçek ve analizi sayfa numarasıyla karşılaştır; metni öğrencinin tezine taşıma. Yayımlanmış bir tezin iyi olduğu varsayılmaz, zayıf yanını da söyle. Kapalı veya taranmış tezde yalnızca özet görülür. Aramaya öğrencinin adını veya yayımlanmamış başlığını yazma.
+
 **Uyum denetimi.** Tek tablo: araştırma sorusu | veri | analiz | bulgu başlığı | tartışmadaki karşılığı. Boş hücre sorundur.
 
 **Takvim.** `veri/sureler.md` ile yasal son tarihleri hesapla, geriye doğru planla. Etik kurul ve kurum izni için ayrı süre koy; jüriye teslimden önce danışman okuma süresi bırak. Tablo: iş | hedef tarih | gerçekleşen | kim | not. En dar boğazı ve gecikirse ne olacağını söyle.

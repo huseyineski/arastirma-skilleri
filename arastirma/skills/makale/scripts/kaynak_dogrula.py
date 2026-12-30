@@ -102,6 +102,16 @@ def denetle(k):
         return ("SUPHELI", "; ".join(sorun)) if sorun else ("DOGRULANDI", "DOI, başlık, yıl, ilk yazar")
     if not k.get("baslik"):
         return "BULUNAMADI", "DOI ve başlık yok"
+    if str(k.get("url") or "").startswith("https://tez.yok.gov.tr/") and "kayitNo=" in k["url"]:
+        from tr_ara import Tez, tezkayit
+        try:
+            x = tezkayit(Tez(), k["url"])
+        except (OSError, ValueError, StopIteration) as e:
+            return "ERISIM_HATASI", f"YÖK Tez kaydı okunamadı: {e}"
+        sorun = karsilastir(k, {"title": [x["baslik"]], "issued": {"date-parts": [[x["yil"]]]}, "author": [{"family": x["soyad"]}]})
+        if not x["no"]:
+            sorun.append("tez no yok: hazırlanmakta olan veya onaylanmamış tez")
+        return ("SUPHELI", "; ".join(sorun)) if sorun else ("DOGRULANDI", "YÖK Tez kaydı: başlık, yıl, yazar")
     sorgu = urllib.parse.urlencode({"rows": 20, "query.bibliographic":
         " ".join([k["baslik"], ilk(k.get("yazarlar"))])})
     yanit = getir("https://api.crossref.org/works?" + sorgu)
