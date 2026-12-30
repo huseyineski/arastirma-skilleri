@@ -61,7 +61,7 @@ Her madde için `karar` (kabul / kismen / ret / aciklama), `gerekce` ve `olcut` 
 2. **Değişiklikler.** İzin varsa `denetim_girdi.md` (ölçütler, eski ve yeni metnin ilgili bölümleri; yanıt mektubunu koyma) dosyasını `<makale>/istemler/revizyon_denetim.md` ile gönder:
    `python "<makale>/scripts/danis.py" chatgpt --proje . --istem "<makale>/istemler/revizyon_denetim.md" --dosya denetim_girdi.md --cikti denetim_metin.md`
 3. **Mektup.** `yanit_girdi.md` (yorumlar ve yanıtlar) dosyasını `<skill>/istemler/yanit_denetim.md` ile gönder, çıktı `denetim_yanit.md`. İkisini aynı anda çalıştırabilirsin.
-4. ChatGPT hazır değilse veya izin yoksa aynı istemleri yeni bir alt ajana (Agent) ver; bunun başka bir model olmadığını söyle.
+4. ChatGPT hazır değilse veya izin yoksa aynı istemleri yeni bir Sonnet alt ajanına (Agent, `model: "sonnet"`; açılmazsa modeli belirtmeden) ver; bunun başka bir şirketin modeli olmadığını, Claude ailesinden olduğunu söyle.
 5. Haklı bulguları düzelt, betiği yeniden çalıştır. En fazla iki tur.
 
 ## 6. Teslim

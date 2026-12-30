@@ -127,7 +127,7 @@ Dört rol, birbirinin görüşünü görmeden aynı metni inceler. Hepsini aynı
 python "<skill>/scripts/danis.py" chatgpt --proje . --istem "<skill>/istemler/hakem_yontem.md" --dosya taslak.md --cikti hakem/chatgpt_yontem.md
 ```
 - Dergi hakemine yalnızca istemi, derginin sitesinden okuduğun kapsam ve kuralları ve taslağı ver; bu sohbetteki görüşünü verme.
-- Hazır olmayan modelin rolünü aynı istemle yeni bir alt ajana ver, çıktıyı `claude_vekil_<rol>.md` adıyla kaydet. Agent yoksa rolü kendin üstlen. İkisinde de bunun başka bir model olmadığını kullanıcıya söyle.
+- Hazır olmayan modelin rolünü aynı istemle yeni bir Sonnet alt ajanına (`model: "sonnet"`; açılmazsa modeli belirtmeden) ver, çıktıyı `claude_vekil_<rol>.md` adıyla kaydet. Agent yoksa rolü kendin üstlen. İkisinde de bunun başka bir şirketin modeli olmadığını, Claude ailesinden olduğunu kullanıcıya söyle. ChatGPT ve Gemini hazırsa Sonnet'i ek hakem yapma.
 
 ## 6. Hakem yanıtı, ikinci onay ve revizyon denetimi
 

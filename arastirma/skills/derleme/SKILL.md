@@ -59,7 +59,7 @@ python "<makale>/scripts/danis.py" chatgpt --proje . --istem "<skill>/istemler/e
 ```
 - **Eleyici A, Claude:** her parti için yeni bir alt ajan (Agent). Ona yalnızca `eleme.md` ve parti dosyasını ver; yanıtını `parti/claude_001.json` olarak kaydet.
 - **Eleyici B, ChatGPT:** yukarıdaki komut. En fazla üç çağrıyı aynı anda çalıştır.
-- **ChatGPT hazır değilse:** B rolünü ikinci bir alt ajana ver, dosyayı yine `chatgpt_001.json` değil `vekil_001.json` adıyla kaydet ve bunun başka bir model olmadığını, hatalarının birbirine benzeyebileceğini söyle ve yönteme yaz.
+- **ChatGPT hazır değilse:** B rolünü bir Sonnet alt ajanına (`model: "sonnet"`; açılmazsa modeli belirtmeden) ver, dosyayı yine `chatgpt_001.json` değil `vekil_001.json` adıyla kaydet ve bunun da Claude ailesinden olduğunu, hatalarının birbirine benzeyebileceğini söyle ve yönteme yaz.
 
 **Birleştir.** `python "<skill>/scripts/derleme.py" birlestir --kayitlar kayitlar.json --olcut olcut.md --klasor parti`
 - İkisi de ilerletirse (dahil veya belirsiz) tam metne geçer, ikisi de elerse elenir.
@@ -90,7 +90,7 @@ python "<skill>/scripts/derleme.py" al ham/atif.json --mevcut kayitlar.json --ci
 
 1. **Çalışma-yayın eşlemesi.** Aynı araştırmanın birden çok yayını olabilir (ön baskı, tez, izlem). Örneklem, yer, tarih, kayıt numarası ve yazarlara bakıp `calismalar.json` yaz: `[{"calisma": "C01", "kayitlar": ["K0007", "K0031"]}]`. Dahil edilen her kayıt bir çalışmada yer alır; şüpheli eşleşmeyi kullanıcıya sor. Aynı katılımcılar iki kez sayılmaz.
 2. **Form.** `cikarma/alanlar.json` ve `yanlilik/alanlar.json`; **kullanıcının onayını bekle**. İki çalışmada dene, formu düzelt.
-3. **İki bağımsız çıkarma.** Tam metin ChatGPT'ye gitmez; bu yüzden iki ayrı alt ajan (Agent) çalıştır. Her birine yalnızca alanları, `yanlilik.md` içindeki kayıt biçimini ve tam metinleri ver; birbirini görmesinler. Çıktılar `a_*.json` ve `b_*.json`. İkisi de Claude olduğundan hataları benzeyebilir: yönteme böyle yaz, iki insan değerlendirici gibi sunma.
+3. **İki bağımsız çıkarma.** Tam metin ChatGPT'ye gitmez; bu yüzden iki ayrı alt ajan (Agent) çalıştır: A için `model: "opus"`, B için `model: "sonnet"`. Biri açılmazsa onu modeli belirtmeden çalıştır. Hangi çıkarıcının hangi modelle çalıştığını yönteme yaz. Her birine yalnızca alanları, `yanlilik.md` içindeki kayıt biçimini ve tam metinleri ver; birbirini görmesinler. Çıktılar `a_*.json` ve `b_*.json`. İkisi de Claude ailesinden olduğundan hataları yine benzeyebilir: yönteme böyle yaz, iki insan değerlendirici gibi sunma.
 4. **Karşılaştır:** `python "<skill>/scripts/derleme.py" tablo --alanlar cikarma/alanlar.json --calismalar calismalar.json --klasor cikarma`, sonra aynısı `yanlilik` klasörüyle. `farklar.md` içindekileri kaynağı açıp öner, kararı kullanıcıdan al ve `kullanici.json` dosyasına aynı biçimde yaz. Aynı çıkan sayısal sonuçlardan ve yanlılık yargılarından bir örneği de kullanıcı PDF'ten denetlesin; meta-analize girecek sayıların hepsini denetlemesini iste.
 5. `tablo.csv` son tablodur; `KARAR BEKLIYOR` kalmamalı.
 

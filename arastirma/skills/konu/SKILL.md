@@ -20,7 +20,7 @@ Amaç, kullanıcının aylarını vereceği konuyu seçmesine yardım etmek. Kö
 | ChatGPT | Yöntem uzmanı: tasarım, ölçüm, yapılabilirlik |
 | Gemini | Editör gözü: katkı, okur ilgisi, masadan ret riski |
 
-Üç üye de konu önerir; ikinci turda görevine göre eleştirir. Hazır olmayan modelin yerine Agent aracıyla yeni bir alt ajan çalıştır ve ona yalnızca o turun istemini ve girdi dosyasını ver (Agent yoksa rolü kendin üstlen). Çıktıyı `claude_vekil_N.md` adıyla kaydet ve sonuçta bunun başka bir model olmadığını söyle.
+Üç üye de konu önerir; ikinci turda görevine göre eleştirir. Hazır olmayan modelin yerine Agent aracıyla yeni bir Sonnet alt ajanı (`model: "sonnet"`) çalıştır ve ona yalnızca o turun istemini ve girdi dosyasını ver (Sonnet açılmazsa modeli belirtmeden dene, Agent yoksa rolü kendin üstlen). Çıktıyı `claude_vekil_N.md` adıyla kaydet. Sonuçta hangi modelin yerine geçtiğini ve Sonnet'in de Claude ailesinden olduğunu, başka bir şirketin modeli gibi bağımsız sayılmadığını söyle. Sonnet yalnızca boş kalan rolü doldurur; üç üye hazırsa kurula eklenmez.
 
 ## Kurallar
 

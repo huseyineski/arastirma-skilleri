@@ -18,7 +18,7 @@ Amaç: hedef dilde baştan yazılmış gibi okunan, ama özgün metnin tek bir s
 4. **Sayı ve atıf denetimi:**
    `python "<skill>/scripts/ceviri_denetle.py" ozgun.md ceviri.md --yon tr-en --sozluk sozluk.csv --cikti ceviri_denetimi.md`
    Her farkı düzelt veya neden doğru olduğunu yaz, yeniden çalıştır. "Fark bulunmadı" sayıların doğru cümlede olduğunu göstermez.
-5. **Anlam denetimi.** `denetim_girdi.md`: özgün, çeviri, sözlük. İzin varsa `danis.py chatgpt --proje . --istem "<skill>/istemler/ceviri_denetim.md" --dosya denetim_girdi.md --cikti anlam_denetimi.md`. İzin yoksa veya model hazır değilse aynı istemi yeni bir alt ajana (Agent) ver ve bunun başka bir model olmadığını söyle. Uzun metni bölüm bölüm gönder. Her bulguyu özgün cümleye bakarak kabul veya reddet; düzeltmeden sonra 4. adımı yinele.
+5. **Anlam denetimi.** `denetim_girdi.md`: özgün, çeviri, sözlük. İzin varsa `danis.py chatgpt --proje . --istem "<skill>/istemler/ceviri_denetim.md" --dosya denetim_girdi.md --cikti anlam_denetimi.md`. İzin yoksa veya model hazır değilse aynı istemi yeni bir Sonnet alt ajanına (Agent, `model: "sonnet"`; açılmazsa modeli belirtmeden) ver ve bunun başka bir şirketin modeli olmadığını söyle. Uzun metni bölüm bölüm gönder. Her bulguyu özgün cümleye bakarak kabul veya reddet; düzeltmeden sonra 4. adımı yinele.
 6. **Word.** docx skill'i ile `makale_en.docx` veya `makale_tr.docx`; istenirse yan yana iki sütunlu `karsilastirma.docx` (yazarın okuması için). Word'deki canlı Zotero atıfları bu yolla korunmaz, düz metne dönüşür; baştan söyle.
 
 ## Türkçeden İngilizceye

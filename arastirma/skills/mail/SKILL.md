@@ -49,7 +49,7 @@ python "<makale>/scripts/danis.py" chatgpt --proje . --istem "<skill>/istemler/1
 
 ChatGPT ile uzlaşmak amaç değildir: bilgi notunda dayanağı olmayan ekleme, kim önerirse önersin girmez.
 
-**ChatGPT hazır değilse** (`python "<makale>/scripts/danis.py" durum`): Agent aracıyla yeni bir alt ajana yalnızca o turun istemini ve girdisini ver, çıktıyı `claude_vekil_N.md` adıyla kaydet. Agent yoksa eleştirmen rolünü kendin üstlen. Sonuçta ChatGPT'nin katılmadığını açıkça söyle.
+**ChatGPT hazır değilse** (`python "<makale>/scripts/danis.py" durum`): Agent aracıyla yeni bir Sonnet alt ajanına (`model: "sonnet"`; açılmazsa modeli belirtmeden) yalnızca o turun istemini ve girdisini ver, çıktıyı `claude_vekil_N.md` adıyla kaydet. Agent yoksa eleştirmen rolünü kendin üstlen. Sonuçta ChatGPT'nin katılmadığını, yerine yine Claude ailesinden bir modelin geçtiğini açıkça söyle.
 
 ## 3. Son denetim ve teslim
 
